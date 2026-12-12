@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoverClips — AI Shorts, Reels & Video Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f2ff;
+  --card:#ffffff;
+  --ink:#1a1030;
+  --mute:#5e5578;
+  --line:#e2d9f5;
+  --acc:#ff6a1f;
+  --acc2:#6b3fe0;
+  --soft:#efe8ff;
+  --ok:#059669;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#140c24;
+  --card:#1e1433;
+  --ink:#f3eeff;
+  --mute:#ad9fd0;
+  --line:#33264f;
+  --acc:#ff6a1f;
+  --acc2:#b79bff;
+  --soft:#2a1d46;
+  --ok:#34d399;
+}
+*{box-sizing:border-box;min-width:0}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.55 "Inter Tight",system-ui,-apple-system,sans-serif;
+  overflow-x:clip;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+h1,h2,h3,h4{font-family:Unbounded,system-ui,sans-serif;line-height:1.12;text-wrap:balance;margin:0}
+button,input{font:inherit}
+.btn{
+  min-height:46px;
+  padding:0 22px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink);
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  justify-content:center;
+  transition:transform .15s ease,filter .15s ease,border-color .15s ease;
+}
+.btn:hover:not(:disabled){border-color:var(--acc2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1a0a00;font-weight:700}
+.btn.pri:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.btn.sec{background:var(--soft);border-color:var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,.pick:focus-visible,.nav-btn:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Top Bar */
+.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:14px max(5vw,16px);
+  border-bottom:1px solid var(--line);
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:blur(12px);
+  position:sticky;
+  top:0;
+  z-index:15;
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:Unbounded,system-ui,sans-serif;
+  font-weight:700;
+  font-size:18px;
+  background:none;
+  border:0;
+  color:var(--ink);
+  cursor:pointer;
+  padding:0;
+}
+.logo svg{width:32px;height:32px;flex:none}
+.top-nav{display:flex;gap:6px;align-items:center}
+.nav-btn{
+  background:none;
+  border:0;
+  color:var(--mute);
+  font-size:15px;
+  font-weight:600;
+  padding:8px 14px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.nav-btn:hover{color:var(--ink);background:var(--soft)}
+.nav-btn.active{color:var(--ink);background:var(--soft)}
+.top-right{display:flex;align-items:center;gap:8px}
+.curr-toggle{
+  display:inline-flex;
+  background:var(--soft);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:3px;
+}
+.curr-btn{
+  border:0;
+  background:transparent;
+  color:var(--mute);
+  font-size:12px;
+  font-weight:700;
+  padding:5px 10px;
+  border-radius:999px;
+  cursor:pointer;
+}
+.curr-btn.active{background:var(--acc);color:#1a0a00}
+.credits{
+  font-size:13px;
+  font-weight:600;
+  padding:7px 13px;
+  border-radius:999px;
+  background:var(--soft);
+  border:1px solid var(--line);
+  color:var(--ink);
+  white-space:nowrap;
+  cursor:pointer;
+}
+.theme-btn{
+  width:36px;height:36px;border-radius:50%;border:1px solid var(--line);
+  background:var(--soft);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:15px;
+}
+@media(max-width:740px){.top-nav{display:none}}
+
+/* Mobile Bottom Nav */
+.mob-nav{
+  display:none;
+  position:sticky;
+  top:65px;
+  z-index:12;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+  padding:8px 16px;
+  gap:8px;
+  justify-content:center;
+}
+@media(max-width:740px){.mob-nav{display:flex}}
+
+/* Production Slate Stepper */
+.slate{
+  display:flex;
+  gap:6px;
+  padding:22px max(5vw,16px) 0;
+  max-width:1240px;
+  width:100%;
+  margin:0 auto;
+  overflow-x:auto;
+  list-style:none;
+}
+.st{
+  flex:1 0 auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 14px;
+  border-radius:12px;
+  background:var(--soft);
+  color:var(--mute);
+  font-size:14px;
+  font-weight:500;
+  white-space:nowrap;
+}
+.st b{
+  width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--line);color:var(--ink);font-size:12px;
+}
+.st.on{background:var(--acc2);color:#fff;font-weight:700}
+.st.on b{background:#fff;color:var(--acc2)}
+:root[data-theme="dark"] .st.on{color:#140c24}
+:root[data-theme="dark"] .st.on b{background:#140c24;color:var(--acc2)}
+.st.done{color:var(--ink)}
+.st.done b{background:var(--acc);color:#1a0a00}
+
+/* Stage Layout */
+.stage{
+  max-width:1240px;
+  width:100%;
+  margin:0 auto;
+  padding:22px max(5vw,16px) 48px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 310px;
+  gap:28px;
+  align-items:start;
+  flex:1;
+}
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:clamp(22px,3vw,38px);
+}
+.panel h1{font-size:clamp(26px,3.4vw,42px)}
+.panel h2{font-size:clamp(22px,2.6vw,32px)}
+.lede{color:var(--mute);margin:12px 0 22px;max-width:60ch}
+
+/* Persistent Sticky Vertical Phone Screen */
+.phone-wrap{position:sticky;top:86px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.phone{
+  width:100%;
+  aspect-ratio:9/16;
+  border-radius:34px;
+  background:#0a0614;
+  border:8px solid #2b2140;
+  box-shadow:0 30px 60px -20px rgba(40,10,90,.55);
+  overflow:hidden;
+  position:relative;
+}
+.phone canvas{width:100%;height:100%;display:block}
+.cap{
+  position:absolute;left:12px;right:12px;bottom:22px;
+  text-align:center;color:#fff;font-weight:700;font-size:15px;
+  text-shadow:0 2px 10px rgba(0,0,0,.95);
+  line-height:1.3;
+}
+.tag{
+  position:absolute;top:12px;left:12px;
+  font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;
+  background:rgba(20,12,36,.68);color:#fff;
+  border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(6px);
+}
+.phone-note{font-size:12px;color:var(--mute);text-align:center}
+@media(max-width:880px){
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .phone-wrap{position:relative;top:0;width:min(270px,74vw);margin:0 auto;order:-1}
+}
+
+/* Form, Upload Zone & Controls */
+.field{margin-bottom:18px}
+.lbl{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:8px;font-size:15px}
+.lbl small{font-weight:500;color:var(--mute);font-size:13px}
+.inrow{display:flex;gap:10px;flex-wrap:wrap}
+.inrow input{
+  flex:1 1 260px;min-height:52px;padding:0 18px;
+  border-radius:14px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font-size:16px;
+}
+.dropzone{
+  border:2px dashed var(--line);
+  border-radius:18px;
+  background:var(--bg);
+  padding:20px;
+  text-align:center;
+  cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+.dropzone:hover,.dropzone.drag{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 6%,var(--bg))}
+.drop-title{font-weight:600;color:var(--ink);font-size:15px}
+.drop-sub{font-size:13px;color:var(--mute);margin-top:4px}
+.file-chip{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;
+}
+.file-chip-left{display:flex;align-items:center;gap:12px;min-width:0}
+.file-thumb{
+  width:42px;height:64px;border-radius:8px;background:var(--soft);
+  border:1px solid var(--line);overflow:hidden;flex:none;display:grid;place-items:center;font-size:18px;
+}
+.file-thumb img{width:100%;height:100%;object-fit:cover}
+.file-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-meta{font-size:12px;color:var(--mute)}
+.err{color:#ff5a5f;min-height:1.3em;margin:8px 0 0;font-size:14px;font-weight:500}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+.link{background:none;border:0;color:var(--acc2);text-decoration:underline;cursor:pointer;padding:4px 2px;font-size:14px;font-weight:600}
+
+/* Checklists, DNA & Picks */
+.checks{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:10px}
+.checks li{display:flex;gap:12px;align-items:center;color:var(--mute);font-size:15px}
+.checks li i{
+  width:22px;height:22px;border-radius:50%;border:2px solid var(--line);
+  flex:none;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;
+}
+.checks li.run{color:var(--ink);font-weight:600}
+.checks li.run i{border-color:var(--acc);border-top-color:transparent;animation:spin .8s linear infinite}
+.checks li.ok{color:var(--ink)}
+.checks li.ok i{background:var(--acc);border-color:var(--acc);color:#1a0a00}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.dna{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:22px}
+.dna div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.dna small{display:block;color:var(--mute);font-size:12px;margin-bottom:2px}
+.dna b{font-weight:600;font-size:14px}
+
+.ideas{display:grid;gap:12px}
+.pick{
+  text-align:start;width:100%;background:var(--bg);
+  border:2px solid var(--line);border-radius:18px;padding:18px 20px;
+  color:var(--ink);cursor:pointer;
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;
+  transition:border-color .15s,background .15s,transform .15s;
+}
+.pick:hover{border-color:var(--acc2)}
+.pick .n{grid-row:span 3;font-family:Unbounded,sans-serif;font-size:22px;color:var(--acc2);align-self:start}
+.pick h3{font-size:17px}
+.pick p{margin:0;color:var(--mute);font-size:14px}
+.pick .hk{font-size:13px;color:var(--ink);font-weight:500}
+.pick[aria-checked="true"]{border-color:var(--acc);background:var(--soft)}
+
+.lens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lens .pick{grid-template-columns:1fr;text-align:center;padding:22px 12px;gap:6px}
+.lens .pick h3{font-size:clamp(22px,2.6vw,28px)}
+.price-pill{
+  display:inline-block;margin:6px auto 0;padding:4px 12px;border-radius:999px;
+  background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--acc);
+}
+
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.push-right{margin-inline-start:auto}
+
+.bar{height:14px;border-radius:999px;background:var(--soft);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .35s}
+.pct{display:flex;justify-content:space-between;color:var(--mute);font-size:15px;margin:8px 0 22px}
+#pnum{font-family:Unbounded,sans-serif;color:var(--ink)}
+
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0}
+.meta div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.meta dt{color:var(--mute);font-size:12px}
+.meta dd{margin:2px 0 0;font-weight:600;font-size:14px}
+
+.export-bar{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.export-bar-head{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
+
+/* Secondary Views (My Shorts & Pricing) */
+.page-wrap{max-width:1100px;width:100%;margin:0 auto;padding:28px max(5vw,16px) 56px;flex:1}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:22px}
+.card-box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.card-box.featured{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.big-price{font-family:Unbounded,sans-serif;font-size:32px;color:var(--ink)}
+.feat-list{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:14px;color:var(--mute)}
+.feat-list li::before{content:"✓ ";color:var(--acc);font-weight:700}
+
+/* Footer with Razorpay-Required Policy Links */
+.foot{
+  border-top:1px solid var(--line);
+  padding:20px max(5vw,16px);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  font-size:13px;
+  color:var(--mute);
+}
+.foot-links{display:flex;flex-wrap:wrap;gap:16px}
+.foot-links button{background:none;border:0;color:var(--mute);cursor:pointer;padding:0;font-size:13px}
+.foot-links button:hover{color:var(--ink);text-decoration:underline}
+
+/* Modals & Toast */
+.modal{position:fixed;inset:0;background:rgba(8,4,18,.84);display:grid;place-items:center;padding:20px;z-index:30}
+.mbox{position:relative;height:min(86vh,740px);aspect-ratio:9/16;max-width:92vw;border-radius:22px;overflow:hidden;background:#000;border:2px solid var(--line)}
+.mbox canvas{width:100%;height:100%;display:block}
+.mbox .cap{bottom:58px;font-size:16px}
+.ctl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;font-size:13px}
+.ctl button{background:none;border:0;color:#fff;font-size:18px;width:40px;height:40px;cursor:pointer}
+.ctl input{flex:1;accent-color:var(--acc)}
+.x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;cursor:pointer;z-index:2}
+
+.info-box{
+  position:relative;width:min(560px,92vw);max-height:82vh;overflow-y:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;color:var(--ink);
+}
+.info-box h3{font-size:20px;margin-bottom:12px;padding-right:36px}
+.info-box p,.info-box li{color:var(--mute);font-size:14px;line-height:1.6}
+
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;
+  font-size:14px;font-weight:600;z-index:40;max-width:90vw;box-shadow:0 12px 30px rgba(0,0,0,.45);
+}
+@media(max-width:560px){
+  .lens{grid-template-columns:minmax(0,1fr)}
+  .push-right{margin-inline-start:0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button type="button" class="logo" id="logoBtn">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="3" y="9" width="26" height="20" rx="4" fill="#ff6a1f"/>
+      <path d="M3 9l5-6h6l-5 6zM14 9l5-6h6l-5 6z" fill="currentColor"/>
+      <path d="M13 14l8 5-8 5z" fill="#1a0a00"/>
+    </svg>
+    <span>RoverClips</span>
+  </button>
+
+  <nav class="top-nav" aria-label="Main navigation">
+    <button type="button" class="nav-btn active" data-view="studio">Studio</button>
+    <button type="button" class="nav-btn" data-view="library">My Shorts (<span id="libCount">0</span>)</button>
+    <button type="button" class="nav-btn" data-view="pricing">Pricing</button>
+  </nav>
+
+  <div class="top-right">
+    <div class="curr-toggle" role="group" aria-label="Currency">
+      <button type="button" class="curr-btn active" data-curr="INR">₹ INR</button>
+      <button type="button" class="curr-btn" data-curr="USD">$ USD</button>
+    </div>
+    <button type="button" class="credits" id="creditsBtn"><span id="creditsVal">3</span> credits</button>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle Light/Dark">☾</button>
+  </div>
+</header>
+
+<div class="mob-nav" aria-label="Mobile navigation">
+  <button type="button" class="nav-btn active" data-view="studio">Studio</button>
+  <button type="button" class="nav-btn" data-view="library">My Shorts</button>
+  <button type="button" class="nav-btn" data-view="pricing">Pricing</button>
+</div>
+
+<!-- ==================== STUDIO VIEW ==================== -->
+<div id="view-studio">
+  <ol class="slate" id="slate" aria-label="Production progress"></ol>
+
+  <main class="stage">
+    <section class="panel" id="panel">
+
+      <!-- STEP 1: Paste Link & Attach Reference Short -->
+      <div id="s1">
+        <h1>Turn any Short into a brand-new animated one</h1>
+        <p class="lede">Paste the reference YouTube Shorts link and attach the downloaded Short from the same channel. We reverse-engineer its hook, pacing, animation style and camera work, then pitch 3 fresh ideas.</p>
+        <form id="f1">
+          <div class="field">
+            <label for="url" class="lbl">1. Reference YouTube Shorts link <small>Public Shorts URL</small></label>
+            <div class="inrow">
+              <input id="url" type="url" inputmode="url" placeholder="https://youtube.com/shorts/…" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="lbl">2. Attach downloaded Short (same channel) <small>MP4, MOV, or WebM</small></label>
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload downloaded Short">
+              <input id="fileInput" type="file" accept="video/*" class="hide">
+              <div id="dropEmpty">
+                <div class="drop-title">Drop downloaded Short here or click to browse</div>
+                <div class="drop-sub">Used to inspect cut rhythm, framing, duration &amp; visual palette</div>
+              </div>
+              <div id="dropFilled" class="file-chip hide">
+                <div class="file-chip-left">
+                  <div class="file-thumb" id="fileThumb">🎬</div>
+                  <div style="min-width:0">
+                    <div class="file-name" id="fileName">reference_short.mp4</div>
+                    <div class="file-meta" id="fileMeta">1080×1920 · 0:34 · 8.2 MB</div>
+                  </div>
+                </div>
+                <button type="button" class="btn sec" id="removeFile" style="min-height:36px;padding:0 14px;font-size:13px">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="err" id="err" role="alert"></p>
+
+          <div class="acts" style="margin-top:12px">
+            <button class="btn pri" id="go" type="submit">Analyse &amp; Reverse Engineer</button>
+          </div>
+
+          <p class="hint">Try a sample (auto-fills link + video):
+            <button type="button" class="link" data-s="https://youtube.com/shorts/aB3xK9pQ2wE" data-fn="cozy_explainer_short.mp4">cozy explainer short</button> ·
+            <button type="button" class="link" data-s="https://youtu.be/Zr8mT1vLq4c" data-fn="space_facts_short.mp4">space facts short</button>
+          </p>
+        </form>
+      </div>
+
+      <!-- STEP 1b: Analysing -->
+      <div id="s1b" class="hide">
+        <h2>I am analysing the video…</h2>
+        <p class="lede" id="refId"></p>
+        <ul class="checks" id="aChecks"></ul>
+        <div class="dna hide" id="dna"></div>
+      </div>
+
+      <!-- STEP 2: Findings & 3 Ideas -->
+      <div id="s2" class="hide">
+        <h2>I have analysed the video &amp; here is my finding.</h2>
+        <p class="lede">We reverse-engineered your reference's hook, pacing, and visual DNA. Pick 1 of the 3 similar ideas below to build your Short.</p>
+        <div class="dna" id="dna2"></div>
+        <div class="ideas" id="ideas" role="radiogroup" aria-label="Video ideas"></div>
+        <div class="acts">
+          <button type="button" class="btn" id="back2">Change reference</button>
+          <button type="button" class="btn sec" id="regen">↻ New 3 ideas</button>
+          <button type="button" class="btn pri push-right" id="next2" disabled>Continue</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Choose Length & Checkout / Credit -->
+      <div id="s3" class="hide">
+        <h2>How long should your Short be?</h2>
+        <p class="lede" id="chosen"></p>
+        <div class="lens" id="lens" role="radiogroup" aria-label="Video length"></div>
+        <div class="acts">
+          <button type="button" class="btn" id="back3">Back to ideas</button>
+          <button type="button" class="btn pri push-right" id="next3" disabled>Build my Short</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Generating -->
+      <div id="s4" class="hide">
+        <h2>Hold tight, magic is happening behind the curtain…</h2>
+        <p class="lede">Your Short is being scripted, voiced, animated and edited in the style of your reference. Stay on this page to preview &amp; download as soon as it finishes.</p>
+        <div class="bar"><i id="pbar"></i></div>
+        <p class="pct"><span id="pnum">0%</span><span id="eta"></span></p>
+        <ul class="checks" id="gChecks"></ul>
+      </div>
+
+      <!-- STEP 5: Ready — Preview & Download -->
+      <div id="s5" class="hide">
+        <h2>Your Short is ready</h2>
+        <p class="lede" id="doneTxt"></p>
+        <dl class="meta" id="meta"></dl>
+
+        <div class="acts">
+          <button type="button" class="btn sec" id="prev">▶ Fullscreen Preview</button>
+          <button type="button" class="btn pri" id="dl">⬇ Download Video (.webm)</button>
+        </div>
+
+        <div id="exportWrap" class="export-bar hide">
+          <div class="export-bar-head">
+            <span>Rendering downloadable video…</span>
+            <span id="exportPct">0%</span>
+          </div>
+          <div class="bar" style="margin:0"><i id="exportBar"></i></div>
+        </div>
+
+        <div class="acts">
+          <button type="button" class="btn" id="again">Try another length</button>
+          <button type="button" class="btn" id="restart">Start a new Short</button>
+        </div>
+        <p class="hint" id="dlMsg" role="status"></p>
+      </div>
+    </section>
+
+    <!-- Persistent Sticky Vertical Phone Screen -->
+    <aside class="phone-wrap" aria-label="Live video screen">
+      <div class="phone">
+        <canvas id="cv" width="360" height="640"></canvas>
+        <span class="tag" id="ptag">Reference</span>
+        <div class="cap" id="pcap"></div>
+      </div>
+      <span class="phone-note" id="pnote">Live 9:16 Studio Monitor</span>
+    </aside>
+  </main>
+</div>
+
+<!-- ==================== MY SHORTS LIBRARY VIEW ==================== -->
+<section id="view-library" class="page-wrap hide">
+  <div style="display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:12px">
+    <div>
+      <h2>My Shorts</h2>
+      <p class="lede" style="margin-bottom:0">Every Short you generate during this session is saved here for instant preview and re-download.</p>
+    </div>
+    <button type="button" class="btn pri" id="libNewBtn">+ Create New Short</button>
+  </div>
+  <div id="libGrid" class="grid-cards"></div>
+</section>
+
+<!-- ==================== PRICING VIEW (INDIA INR + GLOBAL USD) ==================== -->
+<section id="view-pricing" class="page-wrap hide">
+  <h2>Simple Pay-Per-Short Pricing</h2>
+  <p class="lede">Reference analysis and 3 video ideas are always free. Pay via Razorpay (UPI, Cards &amp; International USD) only when you build a video.</p>
+  <div id="pricingGrid" class="grid-cards"></div>
+</section>
+
+<!-- ==================== FOOTER (RAZORPAY POLICY LINKS) ==================== -->
+<footer class="foot">
+  <span>© 2026 RoverClips (roverclips.com). All rights reserved.</span>
+  <div class="foot-links">
+    <button type="button" data-policy="privacy">Privacy Policy</button>
+    <button type="button" data-policy="terms">Terms &amp; Conditions</button>
+    <button type="button" data-policy="refund">Refund Policy</button>
+    <button type="button" data-policy="contact">Contact Us</button>
+  </div>
+</footer>
+
+<!-- ==================== FULLSCREEN PREVIEW MODAL ==================== -->
+<div class="modal hide" id="modal" role="dialog" aria-modal="true" aria-label="Video preview">
+  <div class="mbox">
+    <button type="button" class="x" id="mx" aria-label="Close preview">✕</button>
+    <canvas id="mcv" width="540" height="960"></canvas>
+    <div class="cap" id="mcap"></div>
+    <div class="ctl">
+      <button type="button" id="pp" aria-label="Pause">❚❚</button>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek">
+      <span id="tm">0:00</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== POLICY / CHECKOUT MODAL ==================== -->
+<div class="modal hide" id="infoModal" role="dialog" aria-modal="true" aria-label="Information">
+  <div class="info-box">
+    <button type="button" class="x" id="infoClose" aria-label="Close">✕</button>
+    <h3 id="infoTitle"></h3>
+    <div id="infoBody"></div>
+  </div>
+</div>
+
+<div class="toast hide" id="toast" role="status"></div>
+
+<script>
+{
+/* ============================================================================
+   BACKEND API LAYER — Replace the mock bodies below with fetch() calls to your
+   FastAPI backend (https://api.roverclips.com) + Razorpay Checkout when live.
+   ============================================================================ */
+const API = {
+  // POST /api/analyze (FormData: youtube_url + video file)
+  async analyze(url, fileMeta, onStep) {
+    const id = parseId(url);
+    for (let i = 0; i < A_STEPS.length; i++) {
+      onStep(i);
+      await wait(650);
+    }
+    return { videoId: id, style: styleFor(id), ideas: ideasFor(id, 0) };
+  },
+  // POST /api/ideas { videoId, round }
+  async moreIdeas(id, round) {
+    await wait(550);
+    return ideasFor(id, round);
+  },
+  // POST /api/generate { videoId, ideaId, seconds }
+  async generate(job, onProgress) {
+    let p = 0;
+    while (p < 100) {
+      await wait(190);
+      p = Math.min(100, p + Math.random() * 5 + 2.2);
+      onProgress(p);
+    }
+    return {
+      fileName: slug(job.idea.title) + '-' + job.seconds + 's.webm',
+      sizeMB: (job.seconds * 0.38).toFixed(1)
+    };
+  }
+};
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const fmtBytes = (b) => b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+const fmtSec = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+function parseId(u) {
+  const m = String(u).trim().match(/(?:youtube\.com\/shorts\/|youtu\.be\/|youtube\.com\/watch\?v=)([A-Za-z0-9_-]{6,15})/);
+  return m ? m[1] : null;
+}
+function hash(s) {
+  let h = 7;
+  for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h;
+}
+
+const STEPS = ['Reference', 'Findings & Ideas', 'Length', 'Creating', 'Preview & Download'];
+const A_STEPS = [
+  'Reading reference link & attached Short',
+  'Detecting animation style & visual palette',
+  'Transcribing narration & 0–3s hook',
+  'Mapping camera moves & cut pacing',
+  'Writing 3 similar Shorts ideas'
+];
+const G_STEPS = [
+  'Writing the scene script',
+  'Recording synchronized narration',
+  'Designing characters & 9:16 scenes',
+  'Animating motion & camera moves',
+  'Adding kinetic captions & music',
+  'Rendering final HD Short'
+];
+const LENGTHS = [
+  { s: 30, l: '30 sec', d: '≈ 6 scenes · fast hook', inr: 499, usd: 6, credits: 1 },
+  { s: 60, l: '1 min', d: '≈ 11 scenes · full Short', inr: 849, usd: 10, credits: 1 },
+  { s: 120, l: '2 min', d: '≈ 20 scenes · deep dive', inr: 1499, usd: 18, credits: 2 }
+];
+const STYLES = [
+  ['2D flat, soft shadows', 'Warm, curious narrator', 'Fast cuts every 2–3 s', 'Slow push-ins, top-down', 'Pastel sunset'],
+  ['3D clay-style', 'Upbeat, punchy voice', 'Beat-synced cuts', 'Orbit shots, whip pans', 'Candy brights'],
+  ['Hand-drawn paper cut-out', 'Calm storyteller', 'Gentle 4–5 s holds', 'Parallax side-scroll', 'Muted earth tones']
+];
+const IDEAS = [
+  ['The secret life of a raindrop', 'Follow one drop from cloud to ocean and back.', 'Hook: "You drank this exact drop… a dinosaur did too."'],
+  ['Why cats always land on their feet', 'A slow-motion breakdown of the cat righting reflex.', 'Hook: "This cat is about to break physics. Almost."'],
+  ['A day inside an ant city', 'Tunnels, nurseries and the queen\'s strict schedule.', 'Hook: "There are more ants than stars you can see."'],
+  ['How the first map was drawn', 'From scratched clay tablets to satellites.', 'Hook: "Someone had to guess what the world looked like."'],
+  ['The tiny bird that crosses oceans', 'A 12-gram hummingbird\'s impossible migration.', 'Hook: "No sleep. No food. 800 km over open sea."'],
+  ['What happens when you blink', 'Your brain edits out 15 minutes of darkness a day.', 'Hook: "You just missed something. You always do."'],
+  ['The volcano that made an island', 'Watch Iceland-style land rise from the sea.', 'Hook: "This island is younger than your grandparents."'],
+  ['How bees vote on a new home', 'Scout bees debate with dances until one site wins.', 'Hook: "Bees invented democracy before we did."'],
+  ['A coffee bean\'s journey', 'From a mountain shrub to your morning mug.', 'Hook: "Your coffee travelled further than you did this year."']
+];
+
+const POLICIES = {
+  privacy: {
+    title: 'Privacy Policy',
+    html: '<p>RoverClips collects only the reference links, uploaded video files, and account email required to analyse and generate your requested YouTube Shorts.</p><p>Uploaded reference videos are processed temporarily for style analysis and are never sold or shared with third-party advertisers. Payment processing is handled securely by Razorpay; we never store card or UPI credentials on our servers.</p>'
+  },
+  terms: {
+    title: 'Terms & Conditions',
+    html: '<p>By using RoverClips (roverclips.com), you confirm that you have the right to use any reference videos you upload for style inspiration and that you will comply with YouTube Community Guidelines.</p><p>Credits are deducted only when video generation begins. You retain full commercial rights to download and publish the Shorts generated for your account.</p>'
+  },
+  refund: {
+    title: 'Refund & Cancellation Policy',
+    html: '<p>If a technical error prevents your paid Short from rendering, your credit is automatically restored to your account so you can regenerate at no extra charge.</p><p>Unused credit packs are eligible for a full refund within 7 days of purchase by emailing our support team with your Razorpay Order ID.</p>'
+  },
+  contact: {
+    title: 'Contact Us',
+    html: '<p>Need help with an order, custom plan, or Razorpay billing?</p><p><strong>Support Email:</strong> support@roverclips.com<br><strong>Response Time:</strong> Within 24 business hours (Mon–Sat, IST).</p>'
+  }
+};
+
+function styleFor(id) {
+  const s = STYLES[hash(id) % 3];
+  return { look: s[0], voice: s[1], pace: s[2], camera: s[3], palette: s[4], pal: hash(id) % 3 };
+}
+function ideasFor(id, round) {
+  const h = hash(id) + round * 3;
+  return [0, 1, 2].map((i) => {
+    const x = IDEAS[(h + i * 4) % IDEAS.length];
+    return { id: 'i' + round + i, title: x[0], logline: x[1], hook: x[2] };
+  });
+}
+
+const S = {
+  view: 'studio',
+  step: 0,
+  currency: 'INR',
+  credits: 3,
+  url: '',
+  vid: null,
+  attached: null,
+  style: null,
+  ideas: [],
+  idea: null,
+  len: null,
+  round: 0,
+  result: null,
+  library: [],
+  isExporting: false
+};
+
+function priceText(item) {
+  return S.currency === 'INR' ? '₹' + item.inr : '$' + item.usd;
+}
+function slate() {
+  $('slate').innerHTML = STEPS.map((t, i) => `<li class="st ${i === S.step ? 'on' : i < S.step ? 'done' : ''}"><b>${i < S.step ? '✓' : i + 1}</b>${t}</li>`).join('');
+}
+function showStep(id) {
+  ['s1', 's1b', 's2', 's3', 's4', 's5'].forEach((k) => $(k).classList.toggle('hide', k !== id));
+  slate();
+}
+function switchView(v) {
+  S.view = v;
+  ['studio', 'library', 'pricing'].forEach((k) => $('view-' + k).classList.toggle('hide', k !== v));
+  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === v));
+  if (v === 'library') renderLibrary();
+  if (v === 'pricing') renderPricing();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function toast(m) {
+  const t = $('toast');
+  t.textContent = m;
+  t.classList.remove('hide');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.add('hide'), 3200);
+}
+function checks(el, list, cur) {
+  el.innerHTML = list.map((t, i) => `<li class="${i < cur ? 'ok' : i === cur ? 'run' : ''}"><i>${i < cur ? '✓' : ''}</i>${t}</li>`).join('');
+}
+function dnaHTML(s) {
+  return [['Animation', s.look], ['Narration', s.voice], ['Pacing', s.pace], ['Camera', s.camera], ['Palette', s.palette]]
+    .map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('');
+}
+function updateCreditsUI() {
+  $('creditsVal').textContent = S.credits;
+  $('libCount').textContent = S.library.length;
+}
+
+/* ---------- Navigation, Theme & Currency ---------- */
+$('logoBtn').addEventListener('click', () => switchView('studio'));
+$('creditsBtn').addEventListener('click', () => switchView('pricing'));
+$('libNewBtn').addEventListener('click', () => switchView('studio'));
+document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+document.querySelectorAll('.curr-btn').forEach((b) => {
+  b.addEventListener('click', () => {
+    S.currency = b.dataset.curr;
+    document.querySelectorAll('.curr-btn').forEach((x) => x.classList.toggle('active', x.dataset.curr === S.currency));
+    if (S.step === 2) renderLens();
+    if (S.view === 'pricing') renderPricing();
+  });
+});
+
+$('themeBtn').addEventListener('click', () => {
+  const root = document.documentElement;
+  const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  root.setAttribute('data-theme', next);
+  $('themeBtn').textContent = next === 'light' ? '☾' : '☀';
+});
+
+/* ---------- File Attachment Handling ---------- */
+function renderAttached() {
+  if (!S.attached) {
+    $('dropEmpty').classList.remove('hide');
+    $('dropFilled').classList.add('hide');
+    return;
+  }
+  $('dropEmpty').classList.add('hide');
+  $('dropFilled').classList.remove('hide');
+  $('fileName').textContent = S.attached.name;
+  $('fileMeta').textContent = `${S.attached.dims} · ${fmtSec(S.attached.dur)} · ${S.attached.size}`;
+  $('fileThumb').innerHTML = S.attached.thumb ? `<img src="${S.attached.thumb}" alt="Video thumbnail">` : '🎬';
+}
+
+function attachVideoFile(file) {
+  if (!file) return;
+  if (!file.type.startsWith('video/')) {
+    $('err').textContent = 'Please attach a valid video file (MP4, MOV, or WebM).';
+    return;
+  }
+  $('err').textContent = '';
+  const info = { name: file.name, size: fmtBytes(file.size), dur: 34, dims: '1080×1920', thumb: null };
+  S.attached = info;
+  renderAttached();
+
+  const objUrl = URL.createObjectURL(file);
+  const vid = document.createElement('video');
+  vid.muted = true;
+  vid.playsInline = true;
+  vid.preload = 'metadata';
+  vid.src = objUrl;
+  vid.onloadedmetadata = () => {
+    info.dur = Math.round(vid.duration) || 34;
+    if (vid.videoWidth && vid.videoHeight) info.dims = `${vid.videoWidth}×${vid.videoHeight}`;
+    renderAttached();
+    try { vid.currentTime = Math.min(1, vid.duration * 0.15); } catch (_) {}
+  };
+  vid.onseeked = () => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = 90; c.height = 160;
+      c.getContext('2d').drawImage(vid, 0, 0, 90, 160);
+      info.thumb = c.toDataURL('image/jpeg', 0.72);
+      renderAttached();
+    } catch (_) {}
+    URL.revokeObjectURL(objUrl);
+  };
+  vid.onerror = () => URL.revokeObjectURL(objUrl);
+  toast('Attached ' + file.name);
+}
+
+const dz = $('dropzone');
+dz.addEventListener('click', (e) => { if (!e.target.closest('#removeFile')) $('fileInput').click(); });
+dz.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('fileInput').click(); } });
+$('fileInput').addEventListener('change', (e) => { if (e.target.files[0]) attachVideoFile(e.target.files[0]); });
+dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dz.classList.remove('drag');
+  if (e.dataTransfer.files[0]) attachVideoFile(e.dataTransfer.files[0]);
+});
+$('removeFile').addEventListener('click', (e) => {
+  e.stopPropagation();
+  S.attached = null;
+  $('fileInput').value = '';
+  renderAttached();
+});
+
+/* ---------- Step 1: Sample & Submit ---------- */
+document.querySelectorAll('[data-s]').forEach((b) => {
+  b.addEventListener('click', () => {
+    $('url').value = b.dataset.s;
+    S.attached = { name: b.dataset.fn, size: '8.2 MB', dur: 34, dims: '1080×1920', thumb: null };
+    renderAttached();
+    $('err').textContent = '';
+    toast('Sample Shorts link & video loaded!');
+  });
+});
+
+$('f1').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const u = $('url').value.trim();
+  const id = parseId(u);
+  if (!id) {
+    $('err').textContent = 'Please paste a valid YouTube Shorts link (e.g. youtube.com/shorts/…).';
+    return;
+  }
+  if (!S.attached) {
+    $('err').textContent = 'Please attach the downloaded Short from that channel (or click a sample below).';
+    return;
+  }
+  $('err').textContent = '';
+  S.url = u; S.vid = id; S.round = 0; S.idea = null; S.len = null;
+
+  showStep('s1b');
+  $('refId').textContent = `Reference ID: ${id} · File: ${S.attached.name}`;
+  $('dna').classList.add('hide');
+  setScreen('scan', 'Analysing…');
+
+  const r = await API.analyze(u, S.attached, (i) => checks($('aChecks'), A_STEPS, i));
+  checks($('aChecks'), A_STEPS, A_STEPS.length);
+  S.style = r.style; S.ideas = r.ideas;
+  $('dna').innerHTML = dnaHTML(r.style);
+  $('dna').classList.remove('hide');
+
+  await wait(650);
+  S.step = 1;
+  renderIdeas();
+  showStep('s2');
+  setScreen('idle', 'Style captured');
+});
+
+/* ---------- Step 2: Findings & 3 Ideas ---------- */
+function renderIdeas() {
+  $('dna2').innerHTML = dnaHTML(S.style);
+  $('ideas').innerHTML = S.ideas.map((x, i) => `
+    <button type="button" class="pick" role="radio" aria-checked="${Boolean(S.idea && S.idea.id === x.id)}" data-i="${i}">
+      <span class="n">${i + 1}</span>
+      <h3>${esc(x.title)}</h3>
+      <p>${esc(x.logline)}</p>
+      <span class="hk">${esc(x.hook)}</span>
+    </button>
+  `).join('');
+  $('next2').disabled = !S.idea;
+}
+$('ideas').addEventListener('click', (e) => {
+  const b = e.target.closest('.pick');
+  if (!b) return;
+  S.idea = S.ideas[+b.dataset.i];
+  renderIdeas();
+  setScreen('idle', S.idea.title);
+});
+$('regen').addEventListener('click', async () => {
+  $('regen').disabled = true;
+  S.round++; S.idea = null;
+  S.ideas = await API.moreIdeas(S.vid, S.round);
+  renderIdeas();
+  $('regen').disabled = false;
+});
+$('back2').addEventListener('click', () => { S.step = 0; showStep('s1'); setScreen('idle', 'Reference'); });
+$('next2').addEventListener('click', () => {
+  S.step = 2;
+  $('chosen').textContent = `Selected idea: "${S.idea.title}". Pick your duration to start building.`;
+  renderLens();
+  showStep('s3');
+});
+
+/* ---------- Step 3: Choose Length & Trigger Build ---------- */
+function renderLens() {
+  $('lens').innerHTML = LENGTHS.map((x) => `
+    <button type="button" class="pick" role="radio" aria-checked="${S.len === x.s}" data-s="${x.s}">
+      <h3>${x.l}</h3>
+      <p>${x.d}</p>
+      <span class="price-pill">${priceText(x)} · ${x.credits} cr</span>
+    </button>
+  `).join('');
+  const chosen = LENGTHS.find((x) => x.s === S.len);
+  $('next3').disabled = !chosen;
+  if (chosen) {
+    $('next3').textContent = S.credits >= chosen.credits
+      ? `Use ${chosen.credits} Credit & Build Short`
+      : `Pay ${priceText(chosen)} via Razorpay & Build`;
+  } else {
+    $('next3').textContent = 'Build my Short';
+  }
+}
+$('lens').addEventListener('click', (e) => {
+  const b = e.target.closest('.pick');
+  if (!b) return;
+  S.len = +b.dataset.s;
+  renderLens();
+});
+$('back3').addEventListener('click', () => { S.step = 1; showStep('s2'); });
+
+$('next3').addEventListener('click', async () => {
+  const chosen = LENGTHS.find((x) => x.s === S.len);
+  if (!chosen) return;
+
+  if (S.credits >= chosen.credits) {
+    S.credits -= chosen.credits;
+    updateCreditsUI();
+  } else {
+    toast(`Demo checkout approved (${priceText(chosen)}) — connect Razorpay backend to charge live.`);
+  }
+
+  S.step = 3;
+  showStep('s4');
+  setScreen('build', 'Creating…');
+  const total = S.len * 1.8;
+
+  const r = await API.generate({ videoId: S.vid, idea: S.idea, seconds: S.len }, (p) => {
+    $('pbar').style.width = p + '%';
+    $('pnum').textContent = Math.floor(p) + '%';
+    $('eta').textContent = p < 100 ? `about ${Math.max(1, Math.ceil(total * (1 - p / 100) / 60))} min left` : 'Finishing up';
+    checks($('gChecks'), G_STEPS, Math.min(G_STEPS.length, Math.floor(p / 100 * G_STEPS.length)));
+    buildP = p / 100;
+  });
+
+  checks($('gChecks'), G_STEPS, G_STEPS.length);
+  S.result = r;
+  S.library.unshift({
+    id: 'sh_' + Date.now(),
+    title: S.idea.title,
+    hook: S.idea.hook,
+    logline: S.idea.logline,
+    len: S.len,
+    style: S.style,
+    fileName: r.fileName,
+    sizeMB: r.sizeMB
+  });
+  updateCreditsUI();
+  S.step = 4;
+  await wait(450);
+  showDone();
+});
+
+/* ---------- Step 5: Preview & Real Download ---------- */
+function showDone() {
+  const L = LENGTHS.find((x) => x.s === S.len) || LENGTHS[1];
+  $('doneTxt').textContent = `"${S.idea.title}", animated in the exact style of your reference Short.`;
+  $('meta').innerHTML = [
+    ['Length', L.l],
+    ['Format', '9:16 · 1080×1920'],
+    ['Est. Size', '≈ ' + S.result.sizeMB + ' MB'],
+    ['Style', S.style.look]
+  ].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('dlMsg').textContent = '';
+  $('exportWrap').classList.add('hide');
+  showStep('s5');
+  setScreen('play', 'Your Short');
+}
+
+$('prev').addEventListener('click', openModal);
+$('dl').addEventListener('click', exportRealVideo);
+$('again').addEventListener('click', () => { S.step = 2; S.len = null; renderLens(); showStep('s3'); setScreen('idle', S.idea.title); });
+$('restart').addEventListener('click', () => {
+  Object.assign(S, { step: 0, url: '', vid: null, attached: null, idea: null, len: null, result: null });
+  $('url').value = '';
+  $('fileInput').value = '';
+  renderAttached();
+  showStep('s1');
+  setScreen('idle', 'Reference');
+});
+
+function exportRealVideo() {
+  if (S.isExporting || !S.idea) return;
+  const canvas = $('cv');
+  if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = slug(S.idea.title) + '-poster.png';
+    a.click();
+    toast('Saved poster image (video export unsupported in this browser).');
+    return;
+  }
+
+  S.isExporting = true;
+  $('dl').disabled = true;
+  $('exportWrap').classList.remove('hide');
+  $('exportBar').style.width = '0%';
+  $('exportPct').textContent = '0%';
+
+  const stream = canvas.captureStream(30);
+  let mime = 'video/webm;codecs=vp9';
+  if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+  const chunks = [];
+  const rec = new MediaRecorder(stream, { mimeType: mime });
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    const blob = new Blob(chunks, { type: 'video/webm' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = S.result ? S.result.fileName : 'roverclips-short.webm';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+    S.isExporting = false;
+    $('dl').disabled = false;
+    $('exportWrap').classList.add('hide');
+    $('dlMsg').textContent = 'Downloaded ' + (S.result ? S.result.fileName : 'roverclips-short.webm');
+    toast('Your Short has been downloaded!');
+  };
+
+  rec.start();
+  const durMs = 5000;
+  const start = performance.now();
+  function track(now) {
+    const pct = Math.min(100, ((now - start) / durMs) * 100);
+    $('exportBar').style.width = pct + '%';
+    $('exportPct').textContent = Math.round(pct) + '%';
+    if (pct < 100) requestAnimationFrame(track);
+    else rec.stop();
+  }
+  requestAnimationFrame(track);
+}
+
+/* ---------- My Shorts Library & Pricing Views ---------- */
+function renderLibrary() {
+  const grid = $('libGrid');
+  if (!S.library.length) {
+    grid.innerHTML = `<div class="card-box" style="grid-column:1/-1;text-align:center;padding:40px">
+      <h3>No Shorts generated yet</h3>
+      <p class="hint">Create your first animated Short in the Studio and it will appear right here.</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = S.library.map((item, idx) => `
+    <div class="card-box">
+      <div>
+        <small style="color:var(--acc2);font-weight:700">${item.len}s · ${esc(item.style.look)}</small>
+        <h3 style="margin-top:6px;font-size:17px">${esc(item.title)}</h3>
+        <p class="hint">${esc(item.hook)}</p>
+      </div>
+      <div class="acts" style="margin-top:6px">
+        <button type="button" class="btn pri" data-open-lib="${idx}" style="width:100%">▶ Open &amp; Download</button>
+      </div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('[data-open-lib]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const item = S.library[+btn.dataset.openLib];
+      S.idea = { title: item.title, hook: item.hook, logline: item.logline };
+      S.style = item.style;
+      S.len = item.len;
+      S.result = { fileName: item.fileName, sizeMB: item.sizeMB };
+      S.step = 4;
+      switchView('studio');
+      showDone();
+    });
+  });
+}
+
+function renderPricing() {
+  const packs = [
+    { name: 'Single Short', credits: 1, inr: 849, usd: 10, desc: 'Perfect to test 1 full 60-second animated Short.', featured: false },
+    { name: 'Creator Pack', credits: 5, inr: 3899, usd: 45, desc: 'Save 10% · Ideal for weekly YouTube Shorts uploads.', featured: true },
+    { name: 'Studio Pack', credits: 15, inr: 10999, usd: 129, desc: 'Best value · Priority rendering & 1080p HD exports.', featured: false }
+  ];
+  $('pricingGrid').innerHTML = packs.map((p, idx) => `
+    <div class="card-box ${p.featured ? 'featured' : ''}">
+      <div>
+        <small style="color:var(--acc2);font-weight:700">${p.credits} Video Credit${p.credits > 1 ? 's' : ''}</small>
+        <h3 style="margin-top:6px;font-size:20px">${p.name}</h3>
+        <div class="big-price" style="margin:14px 0 8px">${S.currency === 'INR' ? '₹' + p.inr : '$' + p.usd}</div>
+        <p class="hint" style="margin-top:0">${p.desc}</p>
+        <ul class="feat-list" style="margin-top:16px">
+          <li>Free reference analysis &amp; 3 ideas</li>
+          <li>9:16 HD MP4/WebM with audio</li>
+          <li>Instant Razorpay checkout (UPI / Cards)</li>
+          <li>Auto-refund credit on failed renders</li>
+        </ul>
+      </div>
+      <button type="button" class="btn ${p.featured ? 'pri' : 'sec'}" data-buy-pack="${idx}" style="width:100%">Buy ${p.credits} Credit${p.credits > 1 ? 's' : ''}</button>
+    </div>
+  `).join('');
+
+  $('pricingGrid').querySelectorAll('[data-buy-pack]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const p = packs[+b.dataset.buyPack];
+      S.credits += p.credits;
+      updateCreditsUI();
+      toast(`Added +${p.credits} credit(s) in demo mode! Connect Razorpay backend to charge live.`);
+    });
+  });
+}
+
+/* ---------- Policy Modals ---------- */
+document.querySelectorAll('[data-policy]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const p = POLICIES[btn.dataset.policy];
+    $('infoTitle').textContent = p.title;
+    $('infoBody').innerHTML = p.html;
+    $('infoModal').classList.remove('hide');
+  });
+});
+$('infoClose').addEventListener('click', () => $('infoModal').classList.add('hide'));
+$('infoModal').addEventListener('click', (e) => { if (e.target.id === 'infoModal') $('infoModal').classList.add('hide'); });
+
+/* ---------- Animated 9:16 Studio Canvas ---------- */
+const PALS = [
+  ['#ffb37a', '#ff6a8a', '#6b3fe0', '#2b1a55'],
+  ['#7af0ff', '#ff7ad9', '#ffd84a', '#3a1f7a'],
+  ['#d9b98a', '#a87a4f', '#5d6b4a', '#2e2a22']
+];
+let mode = 'idle', buildP = 0;
+
+function setScreen(m, tag) {
+  mode = m;
+  $('ptag').textContent = m === 'play' ? 'Your Short' : m === 'build' ? 'Rendering' : tag || 'Reference';
+  $('pcap').textContent = '';
+}
+function scriptLines() {
+  if (!S.idea) return ['Your animated Short starts here'];
+  return [
+    S.idea.hook.replace(/^Hook:\s*/i, '').replace(/"/g, ''),
+    S.idea.logline,
+    'Watch closely…',
+    "That's " + S.idea.title.toLowerCase() + '.',
+    'Follow for more!'
+  ];
+}
+function drawScene(ctx, W, H, t, progress) {
+  const p = PALS[S.style ? S.style.pal : 0];
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, p[3]);
+  g.addColorStop(1, p[1]);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = p[0];
+  ctx.beginPath();
+  ctx.arc(W * 0.7, H * 0.27, W * 0.16, 0, Math.PI * 2);
+  ctx.fill();
+
+  for (let L = 0; L < 3; L++) {
+    ctx.fillStyle = ['rgba(43,26,85,.55)', 'rgba(43,26,85,.75)', p[3]][L];
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += W / 24) {
+      ctx.lineTo(x, H * (0.62 + L * 0.09) + Math.sin((x / W) * 6 + L * 2 + t * (0.35 + L * 0.35)) * H * 0.035);
+    }
+    ctx.lineTo(W, H);
+    ctx.fill();
+  }
+
+  const bx = W * 0.5 + Math.sin(t * 1.35) * W * 0.22;
+  const by = H * 0.66 - Math.abs(Math.sin(t * 2.7)) * H * 0.12;
+  ctx.fillStyle = 'rgba(0,0,0,.25)';
+  ctx.beginPath();
+  ctx.ellipse(bx, H * 0.72, W * 0.08, W * 0.02, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = p[2];
+  ctx.beginPath();
+  ctx.arc(bx, by, W * 0.075, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(bx - W * 0.022, by - W * 0.01, W * 0.017, 0, Math.PI * 2);
+  ctx.arc(bx + W * 0.025, by - W * 0.01, W * 0.017, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#111';
+  ctx.beginPath();
+  ctx.arc(bx - W * 0.018, by - W * 0.008, W * 0.008, 0, Math.PI * 2);
+  ctx.arc(bx + W * 0.029, by - W * 0.008, W * 0.008, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (mode === 'play') {
+    const ls = scriptLines();
+    const line = ls[Math.floor(t / 2.4) % ls.length];
+    ctx.fillStyle = 'rgba(10,6,20,0.62)';
+    ctx.fillRect(W * 0.06, H * 0.8, W * 0.88, H * 0.11);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 ' + Math.round(W * 0.052) + 'px "Inter Tight",system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(line.slice(0, 34), W / 2, H * 0.855);
+  }
+
+  if (progress != null) {
+    ctx.fillStyle = 'rgba(255,255,255,.25)';
+    ctx.fillRect(0, H - 5, W, 5);
+    ctx.fillStyle = '#ff6a1f';
+    ctx.fillRect(0, H - 5, W * progress, 5);
+  }
+}
+
+const cv = $('cv'), cx = cv.getContext('2d');
+const t0 = performance.now();
+function loop(now) {
+  const t = (now - t0) / 1000, W = cv.width, H = cv.height;
+  drawScene(cx, W, H, t, mode === 'build' ? buildP : null);
+  if (mode === 'scan') {
+    const y = (t * 240) % H;
+    cx.fillStyle = 'rgba(255,106,31,.42)';
+    cx.fillRect(0, y, W, 6);
+  }
+  if (mode === 'build') {
+    cx.fillStyle = 'rgba(10,6,20,' + (0.62 * (1 - buildP)) + ')';
+    cx.fillRect(0, 0, W, H * (1 - buildP));
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- Fullscreen Preview Modal ---------- */
+const mcv = $('mcv'), mx = mcv.getContext('2d');
+let playing = false, pos = 0, last = 0, mraf = null;
+
+function openModal() {
+  if (mraf) cancelAnimationFrame(mraf);
+  $('modal').classList.remove('hide');
+  pos = 0; playing = true; last = performance.now();
+  $('pp').textContent = '❚❚';
+  mraf = requestAnimationFrame(mloop);
+  $('mx').focus();
+}
+function closeModal() {
+  $('modal').classList.add('hide');
+  if (mraf) cancelAnimationFrame(mraf);
+  mraf = null;
+  $('prev').focus();
+}
+function mloop(now) {
+  const totalSec = S.len || 60;
+  if (playing) {
+    pos += (now - last) / 1000;
+    if (pos >= totalSec) { pos = totalSec; playing = false; $('pp').textContent = '▶'; }
+  }
+  last = now;
+  drawScene(mx, mcv.width, mcv.height, pos, null);
+  const ls = scriptLines();
+  $('mcap').textContent = ls[Math.min(ls.length - 1, Math.floor((pos / totalSec) * ls.length))];
+  $('seek').value = (pos / totalSec) * 1000;
+  $('tm').textContent = fmtSec(pos) + ' / ' + fmtSec(totalSec);
+  mraf = requestAnimationFrame(mloop);
+}
+$('pp').addEventListener('click', () => {
+  const totalSec = S.len || 60;
+  if (pos >= totalSec) pos = 0;
+  playing = !playing;
+  $('pp').textContent = playing ? '❚❚' : '▶';
+});
+$('seek').addEventListener('input', (e) => { pos = (e.target.value / 1000) * (S.len || 60); });
+$('mx').addEventListener('click', closeModal);
+$('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (!$('modal').classList.contains('hide')) closeModal();
+    if (!$('infoModal').classList.contains('hide')) $('infoModal').classList.add('hide');
+  }
+});
+
+slate();
+updateCreditsUI();
+}
+</script>
+</body>
+</html>
